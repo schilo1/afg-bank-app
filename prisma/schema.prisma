@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  password        String
+  name            String?
+  role            String   @default("user") // Valeurs possibles: "user", "superuser", "admin"
+  viewableUserIds String?  @db.Text // IDs des utilisateurs que ce user/superuser/admin peut voir (JSON array)
+  reseauxAgence   String?  @db.Text // Réseaux d'agence assignés (JSON array, max 3)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model AccountRecord {
+  id                    String    @id @default(cuid())
+  numero                Int       @unique @default(autoincrement())
+  codeSuccursale        String
+  numeroCompte          String
+  numeroClient          String
+  nomDuCompte           String
+  dateOuverture         DateTime
+  classeDeCompte        String
+  customerType          String
+  rm                    String
+  checkerName           String
+  dateDeTraitement      DateTime
+  anomalies             String?
+  anomaliesIdentifiees  String?
+  statut                String
+  deadline              DateTime?
+  dateDeCorrection      DateTime?
+  reseauAgence          String
+  autresObservations    String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  createdBy             String?
+
+  @@index([numeroCompte])
+  @@index([numeroClient])
+  @@index([statut])
+  @@index([codeSuccursale])
+}
+
+model ActionLog {
+  id          String   @id @default(cuid())
+  userId      String   // ID de l'utilisateur qui a effectué l'action
+  userName    String?  // Nom de l'utilisateur pour faciliter l'affichage
+  action      String   // Type d'action: CREATE, UPDATE, DELETE
+  entityType  String   // Type d'entité: Account, User, etc.
+  entityId    String?  // ID de l'entité concernée
+  entityName  String?  // Nom/description de l'entité pour l'affichage
+  details     String?  @db.Text // Détails de l'action en JSON
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@index([createdAt])
+}
