@@ -32,8 +32,8 @@ model AccountRecord {
   rm                    String
   checkerName           String
   dateDeTraitement      DateTime
-  anomalies             String?
-  anomaliesIdentifiees  String?
+  anomalies             String?   @db.Text
+  anomaliesIdentifiees  String?   @db.Text
   statut                String
   deadline              DateTime?
   dateDeCorrection      DateTime?
